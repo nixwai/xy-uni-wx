@@ -126,11 +126,21 @@ export class RequestClient {
   }
 }
 
+const connection = {
+  baseUrl: appConfig.apiBaseUrl,
+  timeoutMs: appConfig.requestTimeoutMs,
+  adapter: createUniRequestAdapter(),
+}
+const publicClient = new RequestClient(connection)
+
+/** 发起不读取、刷新或清除登录态的公开请求。 */
+export function requestPublic<TResponse = unknown>(options: RequestOptions): Promise<TResponse> {
+  return publicClient.request<TResponse>(options)
+}
+
 function createRequestClient(): RequestClient {
   const client: RequestClient = new RequestClient({
-    baseUrl: appConfig.apiBaseUrl,
-    timeoutMs: appConfig.requestTimeoutMs,
-    adapter: createUniRequestAdapter(),
+    ...connection,
     getToken: getAccessToken,
     refreshAccessToken: createTokenRefresher((options) => client.request(options)),
     onUnauthorized: () => clearAuthTokens(),

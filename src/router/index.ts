@@ -1,9 +1,13 @@
-import { PAGE_PATHS, toPageUrl } from './routes'
+import { PAGE_PATHS, TAB_BAR_ITEMS, toPageUrl } from './routes'
 import type { Query, RoutePath } from '@/shared/types/route'
 import { serializeQuery } from '@/shared/utils/query'
 
+type TabPagePath = (typeof TAB_BAR_ITEMS)[number]['pagePath']
+
 /** 可通过原生 tabBar 切换的页面键。 */
-export type TabRoute = keyof typeof PAGE_PATHS
+export type TabRoute = {
+  [Key in keyof typeof PAGE_PATHS]: (typeof PAGE_PATHS)[Key] extends TabPagePath ? Key : never
+}[keyof typeof PAGE_PATHS]
 
 /** 切换到已注册的 tabBar 页面。 */
 export function switchTab(route: TabRoute): Promise<void> {
@@ -16,10 +20,15 @@ export function switchTab(route: TabRoute): Promise<void> {
   })
 }
 
+/** 生成可供声明式导航使用的页面地址和查询参数。 */
+export function getPageUrl(path: RoutePath, query?: Query): `/${string}` {
+  const queryString = query ? serializeQuery(query) : ''
+  return `${toPageUrl(path)}${queryString ? `?${queryString}` : ''}`
+}
+
 /** 打开页面并序列化受约束的查询参数。 */
 export function navigateTo(path: RoutePath, query?: Query): Promise<void> {
-  const queryString = query ? serializeQuery(query) : ''
-  const url = `${toPageUrl(path)}${queryString ? `?${queryString}` : ''}`
+  const url = getPageUrl(path, query)
 
   return new Promise((resolve, reject) => {
     uni.navigateTo({

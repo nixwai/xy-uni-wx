@@ -7,8 +7,13 @@ describe('页面与路由配置', () => {
     expect(pagesConfig.pages.map((page) => page.path)).toEqual([
       PAGE_PATHS.home,
       PAGE_PATHS.profile,
+      PAGE_PATHS.articleDetail,
     ])
     expect(pagesConfig.tabBar.list).toEqual(TAB_BAR_ITEMS)
+    expect(pagesConfig.tabBar.list.map((item) => item.pagePath)).not.toContain(
+      PAGE_PATHS.articleDetail,
+    )
+    expect(pagesConfig.pages[0].style).toMatchObject({ enablePullDownRefresh: true })
   })
   it('将相对和绝对页面路径统一为单斜杠地址', () => {
     expect(toPageUrl(PAGE_PATHS.home)).toBe('/pages/home/index')

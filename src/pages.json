@@ -3,13 +3,20 @@
     {
       "path": "pages/home/index",
       "style": {
-        "navigationBarTitleText": "首页"
+        "navigationBarTitleText": "首页",
+        "enablePullDownRefresh": true
       }
     },
     {
       "path": "pages/profile/index",
       "style": {
         "navigationBarTitleText": "个人"
+      }
+    },
+    {
+      "path": "pages/article-detail/index",
+      "style": {
+        "navigationBarTitleText": "文章详情"
       }
     }
   ],

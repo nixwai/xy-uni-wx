@@ -7,12 +7,19 @@ export const pagesConfig = {
       path: PAGE_PATHS.home,
       style: {
         navigationBarTitleText: '首页',
+        enablePullDownRefresh: true,
       },
     },
     {
       path: PAGE_PATHS.profile,
       style: {
         navigationBarTitleText: '个人',
+      },
+    },
+    {
+      path: PAGE_PATHS.articleDetail,
+      style: {
+        navigationBarTitleText: '文章详情',
       },
     },
   ],

@@ -1,4 +1,4 @@
-export { RequestClient, RequestError, request, requestClient } from './client'
+export { RequestClient, RequestError, request, requestClient, requestPublic } from './client'
 export type {
   AdapterOptions,
   AdapterResponse,

@@ -4,6 +4,7 @@ import type { RoutePath } from '@/shared/types/route'
 export const PAGE_PATHS = Object.freeze({
   home: 'pages/home/index',
   profile: 'pages/profile/index',
+  articleDetail: 'pages/article-detail/index',
 } as const)
 
 /** 原生 tabBar 使用的页面和图标配置。 */
