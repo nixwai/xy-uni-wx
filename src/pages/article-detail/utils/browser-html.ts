@@ -1,5 +1,18 @@
 import DOMPurify from 'dompurify'
 
+const contentClasses = new Set([
+  'image',
+  'image-inline',
+  'image-style-align-left',
+  'image-style-align-center',
+  'image-style-align-right',
+  'image-style-side',
+  'article-image-caption',
+  'table',
+])
+const listMarkerClasses = new Set(['ck-list-marker-bold', 'ck-list-marker-italic'])
+const numericLayoutAttributes = ['width', 'height', 'colspan', 'rowspan', 'span', 'start']
+
 const tags = [
   'p',
   'div',
@@ -46,18 +59,22 @@ export function toBrowserArticleHtml(html: string): string {
       'style',
       'colspan',
       'rowspan',
+      'span',
       'scope',
+      'data-list-item-id',
       'width',
       'height',
       'start',
       'type',
     ],
-    // 非 URL 属性无需匹配协议；target 仍须在下方按链接和目标值校验。
+    // 非 URL 属性无需匹配协议；target 仍须在下方按链接和目标值校验，自定义列表标识也按非 URL 属性保留。
     ADD_URI_SAFE_ATTR: [
       'target',
       'colspan',
       'rowspan',
+      'span',
       'scope',
+      'data-list-item-id',
       'width',
       'height',
       'start',
@@ -76,6 +93,20 @@ export function toBrowserArticleHtml(html: string): string {
       element.removeAttribute('style')
     }
   })
+  fragment.querySelectorAll('[class]').forEach((element) => {
+    const classes = Array.from(element.classList).filter(
+      (name) =>
+        contentClasses.has(name) || (element.localName === 'li' && listMarkerClasses.has(name)),
+    )
+    if (classes.length) element.setAttribute('class', classes.join(' '))
+    else element.removeAttribute('class')
+  })
+  for (const name of numericLayoutAttributes) {
+    fragment.querySelectorAll(`[${name}]`).forEach((element) => {
+      const value = element.getAttribute(name)
+      if (value !== null && !/^[1-9]\d{0,4}$/.test(value)) element.removeAttribute(name)
+    })
+  }
   fragment.querySelectorAll('[target]').forEach((element) => {
     const href = element.getAttribute('href') ?? ''
     if (

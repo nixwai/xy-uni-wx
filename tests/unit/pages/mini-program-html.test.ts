@@ -12,13 +12,16 @@ describe('微信文章富文本', () => {
     expect(html).toBe('<span>邮箱</span>')
   })
 
-  it('保留标题、列表、图片说明和表格，并内联原生 rich-text 所需的排版', () => {
+  it('保留标题、列表、图片说明、表格及后端允许的排版属性', () => {
     const html = toMiniProgramArticleHtml(
-      '<h2 style="text-align: center;">标题</h2><ol start="3"><li>一</li></ol><div class="image image-style-align-right"><img src="https://img.test/1.png"><p class="article-image-caption">说明</p></div><div class="table"><table><tbody><tr><td colspan="2">内容</td></tr></tbody></table></div>',
+      '<h2 style="text-align: center;">标题</h2><ol start="3"><li data-list-item-id="item-1">一</li></ol><div class="image image-style-align-right" span="2"><img src="https://img.test/1.png"><p class="article-image-caption">说明</p></div><div class="table"><table><tbody><tr><td colspan="2">内容</td></tr></tbody></table></div>',
     )
     expect(html).toMatch(/<h2 style="[^"]*font-size:1\.5em[^"]*text-align: center;/)
     expect(html).toMatch(/<ol start="3" style="[^"]*list-style-type:decimal/)
-    expect(html).toMatch(/<div class="image image-style-align-right" style="[^"]*text-align:right/)
+    expect(html).toContain('data-list-item-id="item-1"')
+    expect(html).toMatch(
+      /<div class="image image-style-align-right" span="2" style="[^"]*text-align:right/,
+    )
     expect(html).toMatch(/<img src="https:\/\/img\.test\/1\.png" style="[^"]*max-width:100%/)
     expect(html).toMatch(/class="article-image-caption" style="[^"]*font-size/)
     expect(html).toMatch(/<td colspan="2" style="[^"]*border/)
